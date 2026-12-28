@@ -360,6 +360,12 @@ class PlayState extends MusicBeatState
 	public var accuracyTxt:FunkinText;
 
 	/**
+	 * FunkinText that shows botplay indicator.
+	 */
+	public var botplayTxt:FunkinText;
+	public var botplaySine:Float = 0;
+
+	/**
 	 * Score for the current week.
 	 */
 	public static var campaignScore:Int = 0;
@@ -857,6 +863,9 @@ class PlayState extends MusicBeatState
 			var startingPos:FlxPoint = strumLine.strumPos != null ?
 				FlxPoint.get(strumLine.strumPos[0] == 0 ? strXPos : strumLine.strumPos[0], strumLine.strumPos[1]) :
 				FlxPoint.get(strXPos, this.strumLine.y);
+			var isCPU = strumLine.type == 2 || (!coopMode && !((strumLine.type == 1 && !opponentMode) || (strumLine.type == 0 && opponentMode)));
+			if (Options.botplay && strumLine.type == 1)
+				isCPU = true;
 			var strLine = new StrumLine(chars,
 				startingPos,
 				strumLine.strumScale == null ? 1 : strumLine.strumScale,
@@ -968,6 +977,14 @@ class PlayState extends MusicBeatState
 		missesTxt = new FunkinText(healthBarBG.x + 50, healthBarBG.y + 30, Std.int(healthBarBG.width - 100), TEXT_GAME_MISSES.format([misses]), 16);
 		accuracyTxt = new FunkinText(healthBarBG.x + 50, healthBarBG.y + 30, Std.int(healthBarBG.width - 100), TEXT_GAME_ACCURACY.format(["-%", "(N/A)"]), 16);
 		accuracyTxt.addFormat(accFormat, 0, 1);
+
+		botplayTxt = new FunkinText(0, healthBarBG.y - 40, Std.int(healthBarBG.width), "BOTPLAY", 20);
+		botplayTxt.scrollFactor.set();
+		botplayTxt.alignment = CENTER;
+		botplayTxt.screenCenter(X);
+		botplayTxt.visible = Options.botplay;
+		botplayTxt.cameras = [camHUD];
+		add(botplayTxt);
 
 		for(text in [scoreTxt, missesTxt, accuracyTxt]) {
 			text.scrollFactor.set();
@@ -1522,6 +1539,11 @@ class PlayState extends MusicBeatState
 			super.update(elapsed);
 			scripts.callOne("postUpdate", elapsed);
 			return;
+		}
+
+		if(botplayTxt != null && botplayTxt.visible) {
+			botplaySine += 180 * elapsed;
+			botplayTxt.alpha = 1 - Math.sin((Math.PI * botplaySine) / 180);
 		}
 
 		if (updateRatingStuff != null)
