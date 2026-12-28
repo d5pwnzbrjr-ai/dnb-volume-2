@@ -49,6 +49,7 @@ class Options
 	public static var lowMemoryMode:Bool = false;
 	public static var devMode:Bool = false;
 	public static var splashesEnabled:Bool = true;
+	public static var botplay:Bool = false;
 	public static var legacyMemoryCounter:Bool = false;
 	public static var legacyModMenuNames:Bool = false;
 
